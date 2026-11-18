@@ -20,16 +20,31 @@ cell (Akagari) and village (Umudugudu) administrations with citizens and househo
 | 3 | Auth, roles, area scopes, audit, MFA | Done (MFA on Django admin console pending) |
 | 4 | Citizen & household registry, residency, verification, corrections, duplicates | Done |
 | 5 | REST API, role management, audit API, OpenAPI docs | Done |
-| 6 | Next.js frontend & dashboards | **Not started** |
+| 6 | Next.js frontend, level-adaptive dashboards, resident portal, PWA offline outbox | Done (production build clean, 29/29 end-to-end checks; visual review pending) |
 | 7 | Service workflows, documents, referrals, cases, notifications | Done |
 | 8 | Health/Mutuelle, education, social protection, payments, infrastructure, community | Done |
-| 9 | Citizen portal (backend), offline-safe submissions | Done (Flutter app, mobile token auth, PWA client pending) |
+| 9 | Citizen portal, offline-safe submissions, mobile device tokens | Done (**Flutter app not built**: SDK not installed) |
 | 10 | Aggregated reports, breakdowns, CSV export | Done (GIS maps pending PostGIS) |
 | 11 | Integration framework with manual fallbacks | Framework done; **no real integration** (needs agreements + real APIs) |
 | 12 | Security/compliance tests, prod settings, backup & restore test, perf probe | Done (independent security review, UAT, legal PIA pending) |
 | 13 | Docker, compose stack, nginx gateway, ops docs | Written, **not built or run** (no Docker on dev machine) |
 
-**Tests:** 159 passing against PostgreSQL 18 (`backend/tests/`).
+**Tests:** 170 backend tests passing against PostgreSQL 18 (`backend/tests/`); frontend type-check, lint and production build clean.
+
+## Try it locally
+
+```powershell
+# terminal 1: backend
+cd backend; .\.venv\Scripts\python.exe manage.py runserver
+# terminal 2: frontend
+cd frontend; npm run dev
+# once: synthetic demo accounts (passwords printed once)
+cd backend; .\.venv\Scripts\python.exe manage.py create_demo_users --i-understand-this-is-synthetic
+```
+
+Open http://localhost:3000. `demo_village` and `demo_cell` work straight away;
+`demo_sector` and `demo_district` must first set up an authenticator app
+(their roles stay inactive until then); `demo_resident` opens the resident portal.
 
 ## Layout
 
@@ -54,6 +69,7 @@ backend/
   apps/community/      meetings, attendance, community projects
   apps/portal/         citizen self-service, account linking, offline sync status
   apps/reports/        aggregated statistics with small-cell suppression
+frontend/              Next.js 16 app: staff dashboards + resident portal (PWA)
 deploy/                nginx config, production env template
 docs/                  architecture decisions, operations, compliance
 docker-compose.yml     staging/pilot stack (untested)

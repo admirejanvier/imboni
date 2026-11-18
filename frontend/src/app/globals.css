@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/* Design tokens. Light by default, dark via system preference. */
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface-2: #eef2f7;
+  --border: #d9e0ea;
+  --text: #14202e;
+  --muted: #5b6b7f;
+  --primary: #0b5394;
+  --primary-strong: #083e6f;
+  --primary-soft: #e3eefa;
+  --accent: #1d7a4c;
+  --accent-soft: #e2f3ea;
+  --warn: #a15c00;
+  --warn-soft: #fff1d6;
+  --danger: #b42318;
+  --danger-soft: #fde8e7;
+  --ring: #3b82f6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1520;
+    --surface: #131e2c;
+    --surface-2: #1a2738;
+    --border: #2a3a50;
+    --text: #e6edf5;
+    --muted: #9fb0c4;
+    --primary: #5aa3e8;
+    --primary-strong: #8cc0f2;
+    --primary-soft: #16304b;
+    --accent: #4cc38a;
+    --accent-soft: #12321f;
+    --warn: #f0b44c;
+    --warn-soft: #3a2a0c;
+    --danger: #f2877e;
+    --danger-soft: #3b1715;
+    --ring: #60a5fa;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Leaflet sits inside cards; keep its controls under our overlays. */
+.leaflet-container {
+  z-index: 0;
+  font: inherit;
+}

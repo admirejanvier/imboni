@@ -37,6 +37,17 @@ services:
         condition: service_healthy
     networks: [internal]
 
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_CSRF_COOKIE: __Host-imboni_csrf
+    restart: unless-stopped
+    environment:
+      IMBONI_BACKEND_URL: http://backend:8000
+    depends_on: [backend]
+    networks: [internal]
+
   gateway:
     image: nginx:1.28-alpine
     restart: unless-stopped
@@ -47,7 +58,7 @@ services:
       - ./deploy/nginx/imboni.conf:/etc/nginx/conf.d/default.conf:ro
       - ./deploy/tls:/etc/nginx/tls:ro
       - static:/srv/static:ro
-    depends_on: [backend]
+    depends_on: [backend, frontend]
     networks: [internal]
 
 volumes:

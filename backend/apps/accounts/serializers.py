@@ -42,9 +42,22 @@ class CurrentUserSerializer(serializers.ModelSerializer):
     mfa = serializers.SerializerMethodField()
     role_assignments = serializers.SerializerMethodField()
 
+    capabilities = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ["id", "username", "display_name", "account_type", "mfa", "role_assignments"]
+        fields = ["id", "username", "display_name", "account_type", "mfa", "capabilities", "role_assignments"]
+
+    def get_capabilities(self, user):
+        """Capabilities usable in THIS session (MFA-protected roles count only once MFA is passed).
+        For showing/hiding UI only; every API call is still authorised server-side."""
+        verified = getattr(user, "mfa_verified", False) is True
+        codes = set()
+        for a in self._assignments(user):
+            if a.role.requires_mfa and not verified:
+                continue
+            codes.update(c.code for c in a.role.capabilities.all())
+        return sorted(codes)
 
     def _assignments(self, user):
         if not hasattr(self, "_cached_assignments"):
@@ -52,6 +65,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
                 RoleAssignment.objects.active()
                 .filter(user=user)
                 .select_related("role", "province", "district", "sector", "cell", "village")
+                .prefetch_related("role__capabilities")
             )
         return self._cached_assignments
 
