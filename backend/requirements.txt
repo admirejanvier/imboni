@@ -1,0 +1,14 @@
+# Imboni backend - pinned runtime and test dependencies.
+# Upgrade deliberately; run the full test suite after any change.
+Django==5.2.19
+djangorestframework==3.16.1
+psycopg[binary]==3.3.9
+argon2-cffi==25.1.0
+django-environ==0.14.0
+pyotp==2.12.0
+cryptography==50.0.2
+drf-spectacular==0.30.0
+
+# Testing
+pytest==9.2.0
+pytest-django==4.14.0
