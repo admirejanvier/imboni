@@ -17,6 +17,7 @@ import secrets
 import unicodedata
 
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
@@ -82,7 +83,11 @@ class Citizen(TimeStampedModel, PublicIdModel):
 
     class Meta:
         ordering = ["family_name", "given_name"]
-        indexes = [models.Index(fields=["date_of_birth"]), models.Index(fields=["status", "village"])]
+        indexes = [
+            models.Index(fields=["date_of_birth"]),
+            models.Index(fields=["status", "village"]),
+            GinIndex(fields=["search_name"], opclasses=["gin_trgm_ops"], name="citizen_search_name_trgm"),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=(Q(status="merged") & Q(merged_into__isnull=False))

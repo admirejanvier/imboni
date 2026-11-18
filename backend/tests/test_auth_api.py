@@ -73,7 +73,7 @@ def test_csrf_flow_allows_login(make_user):
 
 
 def test_me_requires_authentication(api):
-    assert api.get(ME).status_code == 403
+    assert api.get(ME).status_code == 401
 
 
 def test_logout_ends_session(api, make_user):
@@ -82,7 +82,7 @@ def test_logout_ends_session(api, make_user):
     api.login(username=user.username, password=PASSWORD)
     assert api.get(ME).status_code == 200
     assert api.post("/api/v1/auth/logout/").status_code == 204
-    assert api.get(ME).status_code == 403
+    assert api.get(ME).status_code == 401
 
 
 def test_citizen_accounts_cannot_get_admin_console_access(db):

@@ -109,7 +109,7 @@ def test_login_with_mfa_requires_second_step(api, geo, make_user, grant):
 
     step1 = api.post(LOGIN, {"username": "natadmin", "password": PASSWORD}, format="json")
     assert step1.json() == {"mfa_required": True}
-    assert api.get(ME).status_code == 403  # not logged in yet
+    assert api.get(ME).status_code == 401  # not logged in yet
 
     assert api.post(VERIFY, {"code": "123456"}, format="json").status_code == 400
     step2 = api.post(VERIFY, {"code": next_code(totp)}, format="json")

@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "rest_framework",
     "drf_spectacular",
     # Imboni apps (order matters only for readability)
@@ -138,6 +139,9 @@ TIME_ZONE = "Africa/Kigali"
 USE_I18N = True
 USE_TZ = True
 
+# Where the Next.js frontend is served (same origin as the API in production via the gateway).
+FRONTEND_URL = env("FRONTEND_URL", default="/")
+
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
@@ -156,6 +160,9 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="no-reply@imboni.invalid"
 # --- REST API --------------------------------------------------------------------
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
+        # Token first so unauthenticated API clients get 401 + WWW-Authenticate (mobile re-login signal);
+        # it steps aside when no Bearer header is present.
+        "apps.accounts.authentication.DeviceTokenAuthentication",
         "apps.accounts.authentication.MfaAwareSessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [

@@ -10,4 +10,6 @@ urlpatterns = [
     path("mfa/verify/", views.MfaVerifyView.as_view(), name="auth-mfa-verify"),
     path("mfa/setup/", views.MfaSetupView.as_view(), name="auth-mfa-setup"),
     path("mfa/confirm/", views.MfaConfirmView.as_view(), name="auth-mfa-confirm"),
+    path("token/", views.TokenIssueView.as_view(), name="auth-token"),
+    path("token/revoke/", views.TokenRevokeView.as_view(), name="auth-token-revoke"),
 ]

@@ -7,4 +7,6 @@ class AccountsConfig(AppConfig):
     verbose_name = "Accounts"
 
     def ready(self):
-        from . import schema  # noqa: F401  (registers the OpenAPI auth extension)
+        from . import admin_site, schema  # noqa: F401  (schema registers the OpenAPI auth extension)
+
+        admin_site.install()

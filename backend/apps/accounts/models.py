@@ -115,6 +115,26 @@ class MfaDevice(models.Model):
         return f"MFA device for {self.user} ({'confirmed' if self.confirmed_at else 'pending'})"
 
 
+class DeviceToken(models.Model):
+    """
+    Bearer token for the mobile app (cookies + CSRF suit browsers, not apps).
+    Only a SHA-256 hash is stored; the token is shown once. Tokens expire,
+    can be revoked, and carry whether MFA was passed when they were issued.
+    """
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="device_tokens")
+    name = models.CharField(max_length=100, help_text="Device label chosen by the user.")
+    token_hash = models.CharField(max_length=64, unique=True)
+    mfa_verified = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    last_used_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
 class MfaRecoveryCode(models.Model):
     """Single-use recovery code. Only a SHA-256 hash is stored."""
 

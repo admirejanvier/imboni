@@ -7,6 +7,7 @@ of JavaScript-readable storage. Token auth for the mobile app is Phase 9.
 from django.contrib.auth import authenticate, login, logout
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from rest_framework import serializers as serializers_module
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -143,6 +144,67 @@ class MfaConfirmView(APIView):
             "recovery_codes": codes,
             "detail": "Store these recovery codes somewhere safe. They will not be shown again.",
         })
+
+
+class TokenSerializer(LoginSerializer):
+    device_name = serializers_module.CharField(max_length=100)
+    code = serializers_module.CharField(max_length=32, required=False, allow_blank=True, default="")
+
+
+class TokenIssueView(APIView):
+    """
+    Mobile sign-in: username + password (+ MFA code when enrolled) -> bearer token, shown once.
+    Not cookie-based, so CSRF does not apply.
+    """
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
+
+    def post(self, request):
+        from .authentication import TOKEN_LIFETIME, issue_token
+
+        body = TokenSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        d = body.validated_data
+        user = authenticate(request, username=d["username"], password=d["password"])
+        if user is None:
+            return Response({"detail": "Invalid username or password."}, status=status.HTTP_400_BAD_REQUEST)
+        verified = False
+        if user.has_confirmed_mfa:
+            if not d["code"]:
+                return Response({"mfa_required": True, "detail": "Send the authenticator code in 'code'."},
+                                status=status.HTTP_400_BAD_REQUEST)
+            if mfa.verify_code(user, d["code"]) is None:
+                record("auth.token", actor=user, outcome=AuditLog.Outcome.FAILURE, request=request,
+                       details={"reason": "mfa"})
+                return Response(INVALID_CODE, status=status.HTTP_400_BAD_REQUEST)
+            verified = True
+        raw, token = issue_token(user, d["device_name"], mfa_verified=verified)
+        record("auth.token.issued", actor=user, request=request,
+               details={"device": token.name, "mfa_verified": verified})
+        return Response({"token": raw, "expires_at": token.expires_at, "mfa_verified": verified,
+                         "lifetime_days": TOKEN_LIFETIME.days}, status=status.HTTP_201_CREATED)
+
+
+class TokenRevokeView(APIView):
+    """Revoke the token used for this request (sign out on the device)."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        from django.utils import timezone
+
+        from .models import DeviceToken
+
+        if not isinstance(request.auth, DeviceToken):
+            return Response({"detail": "This request was not made with a device token."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        request.auth.revoked_at = timezone.now()
+        request.auth.save(update_fields=["revoked_at"])
+        record("auth.token.revoked", actor=request.user, request=request, details={"device": request.auth.name})
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class LogoutView(APIView):

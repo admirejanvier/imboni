@@ -63,7 +63,7 @@ def test_audit_api_only_for_national_auditor(roles, geo, officer, api):
 
 
 def test_openapi_schema_requires_login_and_generates(api, make_user):
-    assert api.get("/api/v1/schema/").status_code == 403
+    assert api.get("/api/v1/schema/").status_code == 401
     api.force_authenticate(make_user())
     response = api.get("/api/v1/schema/", HTTP_ACCEPT="application/vnd.oai.openapi+json")
     assert response.status_code == 200
