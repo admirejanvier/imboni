@@ -42,9 +42,11 @@ to corrupt and must keep its history through administrative reforms.
 * **Boundaries:** PostGIS is not part of the standard PostgreSQL installer.
   When it is installed (Stack Builder), add an `AdministrativeBoundary` table
   holding versioned `MultiPolygon` geometry per unit.
-* **Official dataset:** district codes in `seed_geography` follow the NISR
-  numbering as understood at the time of writing and **must be verified**.
-  Sectors, cells and villages are synthetic "Demo" units until the official
-  list is imported via a dedicated, reviewed import command.
+* **Official dataset (done 2026-11-19):** all 14,837 villages with official
+  9-digit NISR codes are loaded from `backend/data/geography/rwanda_admin_units_nisr.csv`
+  (source and checks in `backend/data/geography/README.md`). District codes are
+  now the official 3-digit codes (e.g. 101 Nyarugenge). **Sector and cell names
+  are pending:** the source has codes only, so they are labelled
+  "Sector <code> (name pending)" until renamed from an official list.
 * Transfer / merge / split operations (the change types exist; the services
   will be written when the first real reform needs them).

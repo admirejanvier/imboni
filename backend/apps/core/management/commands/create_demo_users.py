@@ -20,10 +20,10 @@ from apps.registry.models import Citizen
 from apps.registry.services import register_citizen
 
 DEMO = [
-    ("demo_village", "village_leader", Village, "12010101"),
-    ("demo_cell", "cell_executive", Cell, "120101"),
-    ("demo_sector", "sector_executive", Sector, "1201"),
-    ("demo_district", "district_administrator", District, "12"),
+    ("demo_village", "village_leader", Village, "101090205"),
+    ("demo_cell", "cell_executive", Cell, "1010902"),
+    ("demo_sector", "sector_executive", Sector, "10109"),
+    ("demo_district", "district_administrator", District, "101"),
 ]
 
 
@@ -47,7 +47,7 @@ class Command(BaseCommand):
         for username, role_code, model, code in DEMO:
             unit = model.objects.filter(code=code).first()
             if unit is None:
-                raise CommandError(f"Unit {code} missing: run seed_geography --demo first.")
+                raise CommandError(f"Unit {code} missing: import the official geography first.")
             pw = _password()
             user, _ = User.objects.get_or_create(username=username, defaults={"account_type": "staff",
                                                                               "display_name": f"Demo {role_code.replace('_', ' ')}"})
@@ -61,7 +61,7 @@ class Command(BaseCommand):
                 a.save()
             rows.append((username, pw, role_code, unit.name))
 
-        village = Village.objects.get(code="12010101")
+        village = Village.objects.get(code="101090205")
         nid = "1199580000000001"
         citizen = Citizen.objects.filter(identifiers__normalised_value=nid).first()
         if citizen is None:

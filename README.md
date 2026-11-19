@@ -16,7 +16,7 @@ cell (Akagari) and village (Umudugudu) administrations with citizens and househo
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Environment, Django + PostgreSQL, structure, custom user | Done |
-| 2 | Administrative geography with history | Done (official dataset import + PostGIS boundaries pending) |
+| 2 | Administrative geography with history | Done: all 14,837 official villages loaded (NISR codes); sector/cell names and PostGIS boundaries pending |
 | 3 | Auth, roles, area scopes, audit, MFA | Done (MFA on Django admin console pending) |
 | 4 | Citizen & household registry, residency, verification, corrections, duplicates | Done |
 | 5 | REST API, role management, audit API, OpenAPI docs | Done |
@@ -86,7 +86,7 @@ powershell -ExecutionPolicy Bypass -File ..\scripts\setup_dev_db.ps1
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py bootstrap_access
 .\.venv\Scripts\python.exe manage.py bootstrap_services                 # DEMO service catalogue
-.\.venv\Scripts\python.exe manage.py seed_geography --demo
+.\.venv\Scripts\python.exe manage.py import_geography data\geographywanda_admin_units_nisr.csv --commit --legal-reference "NISR catalogue 69"
 .\.venv\Scripts\python.exe manage.py seed_demo_people 3000 --i-understand-this-is-synthetic
 .\.venv\Scripts\python.exe manage.py runserver
 ```

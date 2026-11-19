@@ -2,13 +2,12 @@
 Seed development geography.
 
 * Provinces and districts: the 5 provinces (incl. City of Kigali) and 30
-  districts of Rwanda. Names are public; the numeric codes follow the NISR
-  scheme as understood at the time of writing and MUST be verified against the
-  official NISR administrative-unit list before any pilot.
+  districts with their official NISR codes (province digit + 2-digit district
+  number, e.g. 101 Nyarugenge), verified against the NISR village codebook.
 * Sectors, cells and villages (--demo): clearly synthetic units named
-  "Demo ..." under two districts, for development and testing only. The real
-  416 sectors / 2,148 cells / 14,837 villages should be loaded from the
-  official dataset through a dedicated import (Phase 2 follow-up).
+  "Demo ..." under two districts, for tests only. For the real 416 sectors /
+  2,148 cells / 14,837 villages use:
+  import_geography data/geography/rwanda_admin_units_nisr.csv --commit
 
 Idempotent: units that already exist (by code) are left untouched.
 """
@@ -19,18 +18,18 @@ from apps.geography.models import Cell, District, Province, Sector, Village
 from apps.geography.services import create_unit
 
 PROVINCES = {
-    "1": ("City of Kigali", {"11": "Nyarugenge", "12": "Gasabo", "13": "Kicukiro"}),
-    "2": ("Southern Province", {"21": "Nyanza", "22": "Gisagara", "23": "Nyaruguru", "24": "Huye",
-                                "25": "Nyamagabe", "26": "Ruhango", "27": "Muhanga", "28": "Kamonyi"}),
-    "3": ("Western Province", {"31": "Karongi", "32": "Rutsiro", "33": "Rubavu", "34": "Nyabihu",
-                               "35": "Ngororero", "36": "Rusizi", "37": "Nyamasheke"}),
-    "4": ("Northern Province", {"41": "Rulindo", "42": "Gakenke", "43": "Musanze", "44": "Burera",
-                                "45": "Gicumbi"}),
-    "5": ("Eastern Province", {"51": "Rwamagana", "52": "Nyagatare", "53": "Gatsibo", "54": "Kayonza",
-                               "55": "Kirehe", "56": "Ngoma", "57": "Bugesera"}),
+    "1": ("City of Kigali", {"101": "Nyarugenge", "102": "Gasabo", "103": "Kicukiro"}),
+    "2": ("Southern Province", {"201": "Nyanza", "202": "Gisagara", "203": "Nyaruguru", "204": "Huye",
+                                "205": "Nyamagabe", "206": "Ruhango", "207": "Muhanga", "208": "Kamonyi"}),
+    "3": ("Western Province", {"301": "Karongi", "302": "Rutsiro", "303": "Rubavu", "304": "Nyabihu",
+                               "305": "Ngororero", "306": "Rusizi", "307": "Nyamasheke"}),
+    "4": ("Northern Province", {"401": "Rulindo", "402": "Gakenke", "403": "Musanze", "404": "Burera",
+                                "405": "Gicumbi"}),
+    "5": ("Eastern Province", {"501": "Rwamagana", "502": "Nyagatare", "503": "Gatsibo", "504": "Kayonza",
+                               "505": "Kirehe", "506": "Ngoma", "507": "Bugesera"}),
 }
 
-DEMO_DISTRICTS = ["12", "24"]  # Gasabo, Huye
+DEMO_DISTRICTS = ["102", "204"]  # Gasabo, Huye
 DEMO_SECTORS, DEMO_CELLS, DEMO_VILLAGES = 3, 2, 3
 SOURCE = "development seed data"
 
@@ -75,6 +74,3 @@ class Command(BaseCommand):
                             created += new
 
         self.stdout.write(self.style.SUCCESS(f"Geography seeded: {created} new units."))
-        self.stdout.write(self.style.WARNING(
-            "Reminder: district codes must be verified against the official NISR list before any pilot."
-        ))
