@@ -86,7 +86,7 @@ powershell -ExecutionPolicy Bypass -File ..\scripts\setup_dev_db.ps1
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py bootstrap_access
 .\.venv\Scripts\python.exe manage.py bootstrap_services                 # DEMO service catalogue
-.\.venv\Scripts\python.exe manage.py import_geography data\geographywanda_admin_units_nisr.csv --commit --legal-reference "NISR catalogue 69"
+.\.venv\Scripts\python.exe manage.py import_geography data\geography\rwanda_admin_units_nisr.csv --commit --legal-reference "NISR catalogue 69"
 .\.venv\Scripts\python.exe manage.py seed_demo_people 3000 --i-understand-this-is-synthetic
 .\.venv\Scripts\python.exe manage.py runserver
 ```
