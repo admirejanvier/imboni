@@ -31,7 +31,14 @@ cell (Akagari) and village (Umudugudu) administrations with citizens and househo
 
 **Tests:** 170 backend tests passing against PostgreSQL 18 (`backend/tests/`); frontend type-check, lint and production build clean.
 
-## Try it locally
+## Start it (Windows)
+
+Double-click **`Start Imboni.bat`** in the project folder. It opens two server
+windows (backend and frontend) and then the browser at http://localhost:3000.
+To stop Imboni, close the two server windows. Works without internet except
+the infrastructure map tiles.
+
+## Try it locally (manual)
 
 ```powershell
 # terminal 1: backend
