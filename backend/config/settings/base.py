@@ -4,9 +4,20 @@ Base settings shared by every Imboni environment.
 Environment-specific values (secrets, database credentials, hosts) come from
 environment variables or a local, uncommitted ``backend/.env`` file.
 """
+import os
+import sys
 from pathlib import Path
 
 import environ
+
+# Windows development machines: Smart App Control may block the unsigned DLL
+# shipped in psycopg-binary. Putting PostgreSQL's own (signed) libpq on PATH
+# lets psycopg fall back to its pure-Python implementation. Set PG_BIN_DIR if
+# PostgreSQL is installed elsewhere. No effect on Linux servers/containers.
+if sys.platform == "win32":
+    _pg_bin = os.environ.get("PG_BIN_DIR", r"C:\Program Files\PostgreSQL\18\bin")
+    if os.path.isdir(_pg_bin) and _pg_bin not in os.environ.get("PATH", ""):
+        os.environ["PATH"] = _pg_bin + os.pathsep + os.environ.get("PATH", "")
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent  # backend/
 
